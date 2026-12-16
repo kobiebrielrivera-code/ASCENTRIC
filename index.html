@@ -30,7 +30,7 @@
     }
 
     .app-shell {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 1.5rem 1rem 3rem;
     }
@@ -178,6 +178,91 @@
       color: var(--gray-600);
     }
 
+    .chart-card {
+      background-color: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .chart-controls select {
+      font: inherit;
+      font-size: 0.86rem;
+      color: var(--navy-900);
+      background-color: var(--white);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+    }
+
+    .chart-canvas-wrap {
+      background-color: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .chart-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      max-width: 900px;
+      height: 265px;
+      margin: 0 auto;
+    }
+
+    .summary-box {
+      margin-top: 0.85rem;
+      background-color: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .summary-box-title {
+      margin: 0 0 0.3rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--aqua-600);
+    }
+
+    .chart-summary {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--navy-900);
+    }
+
+    .split-preview {
+      margin: 0.35rem 0 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--aqua-600);
+    }
+
     .session-form {
       background-color: var(--gray-50);
       border: 1px solid var(--gray-200);
@@ -245,13 +330,39 @@
       background-color: var(--aqua-500);
     }
 
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background-color: var(--white);
+      color: var(--navy-900);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background-color: var(--gray-100);
+    }
+
     .form-status {
       font-size: 0.86rem;
       color: var(--gray-600);
     }
 
+    .log-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
     .log-section h3 {
-      margin: 0 0 0.75rem;
+      margin: 0;
       font-size: 1.05rem;
     }
 
@@ -444,12 +555,16 @@
           </label>
           <div class="form-actions">
             <button type="submit" class="primary-btn">Save Swim Session</button>
+            <button type="button" id="swim-clear-form" class="secondary-btn">Clear Form</button>
             <span id="swim-form-status" class="form-status" role="status"></span>
           </div>
         </form>
 
         <div class="log-section">
-          <h3>Logged Swim Sessions</h3>
+          <div class="log-header-row">
+            <h3>Logged Swim Sessions</h3>
+            <button type="button" id="swim-clear-all" class="secondary-btn">Clear Swim Logs</button>
+          </div>
           <div id="swim-session-list" class="log-list">
             <p class="empty-state">No swim sessions logged yet.</p>
           </div>
@@ -511,12 +626,16 @@
           </label>
           <div class="form-actions">
             <button type="submit" class="primary-btn">Save Gym Session</button>
+            <button type="button" id="gym-clear-form" class="secondary-btn">Clear Form</button>
             <span id="gym-form-status" class="form-status" role="status"></span>
           </div>
         </form>
 
         <div class="log-section">
-          <h3>Logged Gym Sessions</h3>
+          <div class="log-header-row">
+            <h3>Logged Gym Sessions</h3>
+            <button type="button" id="gym-clear-all" class="secondary-btn">Clear Gym Logs</button>
+          </div>
           <div id="gym-session-list" class="log-list">
             <p class="empty-state">No gym sessions logged yet.</p>
           </div>
@@ -526,7 +645,7 @@
       <section id="panel-meets" class="view-panel">
         <div class="panel-header">
           <h2>Meets &amp; Personal Bests</h2>
-          <p class="panel-subtitle">Record race times by pool length, spot personal bests or plateaus, and compare eras.</p>
+          <p class="panel-subtitle">Input 1st 50m split + final time, compare short course (25m) vs. long course (50m), and review your last 2 meets.</p>
         </div>
 
         <div class="era-compare-grid">
@@ -540,6 +659,36 @@
           </article>
         </div>
 
+        <section class="chart-card" aria-label="Last 2 Meets Comparison Graph and Summary">
+          <div class="chart-header">
+            <h3>Last 2 Meets Comparison (Swim Cone)</h3>
+            <div class="chart-controls">
+              <label class="field" style="flex-direction: row; align-items: center; gap: 0.35rem;">
+                <span>Course:</span>
+                <select id="meet-course-filter">
+                  <option value="__ALL_COURSE__" selected>All Courses</option>
+                  <option value="SCM">Short Course (25m / SCM)</option>
+                  <option value="LCM">Long Course (50m / LCM)</option>
+                  <option value="SCY">Short Course Yards (25yd / SCY)</option>
+                </select>
+              </label>
+              <label class="field" style="flex-direction: row; align-items: center; gap: 0.35rem;">
+                <span>Event:</span>
+                <select id="meet-graph-filter">
+                  <option value="__ALL__" selected>Any Event</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="last-two-meets-canvas" width="900" height="265"></canvas>
+          </div>
+          <div class="summary-box">
+            <p class="summary-box-title">Last 2 Meets Summarization</p>
+            <p id="last-two-meets-summary" class="chart-summary">Log at least 2 race results to generate a comparison summary and graph.</p>
+          </div>
+        </section>
+
         <form id="meet-form" class="session-form">
           <div class="form-grid">
             <label class="field">
@@ -551,7 +700,7 @@
               <input type="text" id="meet-name" placeholder="e.g. Regional Invite" required />
             </label>
             <label class="field">
-              <span>Pool / Course Length</span>
+              <span>Pool / Course Type</span>
               <select id="meet-course">
                 <option value="SCM" selected>Short Course Pool (25m / SCM)</option>
                 <option value="LCM">Long Course Pool (50m / LCM)</option>
@@ -580,22 +729,31 @@
               </select>
             </label>
             <label class="field">
-              <span>Race Time (MM:SS.ms or SS.ms)</span>
-              <input type="text" id="meet-time" placeholder="e.g. 58.42 or 2:04.19" required />
+              <span>First 50m Split (optional, sec or MM:SS.ms)</span>
+              <input type="text" id="meet-split-50" placeholder="e.g. 27.80" />
+            </label>
+            <label class="field">
+              <span>Final Race Time (MM:SS.ms or SS.ms)</span>
+              <input type="text" id="meet-time" placeholder="e.g. 58.42 or 1:02.15" required />
             </label>
           </div>
-          <label class="field">
+          <p id="meet-split-preview" class="split-preview">2nd 50m / Back-Half calculation: enter First 50m Split &amp; Final Time to preview.</p>
+          <label class="field" style="margin-top: 0.65rem;">
             <span>Race Notes</span>
             <textarea id="meet-notes" rows="2" placeholder="Splits, starts, turns, or taper notes"></textarea>
           </label>
           <div class="form-actions">
             <button type="submit" class="primary-btn">Save Race Result</button>
+            <button type="button" id="meet-clear-form" class="secondary-btn">Clear Form</button>
             <span id="meet-form-status" class="form-status" role="status"></span>
           </div>
         </form>
 
         <div class="log-section">
-          <h3>Logged Race Results</h3>
+          <div class="log-header-row">
+            <h3>Logged Race Results</h3>
+            <button type="button" id="meet-clear-all" class="secondary-btn">Clear Race Logs</button>
+          </div>
           <div id="meet-list" class="log-list">
             <p class="empty-state">No race results logged yet.</p>
           </div>
@@ -620,6 +778,12 @@
 
       function formatPoolLabel(poolVal) {
         return poolVal === '50m' ? 'Long Course (50m)' : 'Short Course (25m)';
+      }
+
+      function formatCourseShort(courseCode) {
+        if (courseCode === 'LCM') return 'Long Course 50m (LCM)';
+        if (courseCode === 'SCY') return 'Short Course 25yd (SCY)';
+        return 'Short Course 25m (SCM)';
       }
 
       function applyPoolStep(poolVal) {
@@ -670,17 +834,25 @@
         }
       }
 
-      function setActiveTab(tabName) {
-        var buttons = document.querySelectorAll('.tab-btn');
-        var panels = document.querySelectorAll('.view-panel');
-        for (var i = 0; i < buttons.length; i++) {
-          var isBtn = buttons[i].getAttribute('data-tab') === tabName;
-          buttons[i].classList.toggle('is-active', isBtn);
-        }
-        for (var j = 0; j < panels.length; j++) {
-          var isPanel = panels[j].id === 'panel-' + tabName;
-          panels[j].classList.toggle('is-active', isPanel);
-        }
+      function syncMeetFilterOptions(meetItems) {
+        var select = document.getElementById('meet-graph-filter');
+        if (!select) return;
+        var prevVal = select.value || '__ALL__';
+        var keys = [];
+        meetItems.forEach(function (m) {
+          if (m.eventKey && keys.indexOf(m.eventKey) === -1) {
+            keys.push(m.eventKey);
+          }
+        });
+        keys.sort();
+        select.innerHTML = '<option value="__ALL__">Any Event</option>';
+        keys.forEach(function (k) {
+          var opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          select.appendChild(opt);
+        });
+        select.value = keys.indexOf(prevVal) !== -1 ? prevVal : '__ALL__';
       }
 
       function parseRaceTime(raw) {
@@ -708,12 +880,230 @@
         return rem + 's';
       }
 
+      function computeSplitDetails(first50Sec, finalSec) {
+        if (typeof finalSec !== 'number' || isNaN(finalSec) || finalSec <= 0) return null;
+        if (typeof first50Sec !== 'number' || isNaN(first50Sec) || first50Sec <= 0 || first50Sec >= finalSec) {
+          return null;
+        }
+        var secondHalf = Number((finalSec - first50Sec).toFixed(2));
+        var diffHalf = Number((secondHalf - first50Sec).toFixed(2));
+        var pacingLabel = diffHalf < 0
+          ? 'Negative/Faster 2nd Half (-' + Math.abs(diffHalf).toFixed(2) + 's)'
+          : diffHalf > 0
+            ? 'Positive/Slower 2nd Half (+' + diffHalf.toFixed(2) + 's)'
+            : 'Even Split (0.00s)';
+        return {
+          first50: Number(first50Sec.toFixed(2)),
+          secondHalf: secondHalf,
+          diffHalf: diffHalf,
+          pacingLabel: pacingLabel
+        };
+      }
+
+      function updateSplitPreview() {
+        var previewEl = document.getElementById('meet-split-preview');
+        if (!previewEl) return;
+        var f50 = parseRaceTime(document.getElementById('meet-split-50').value);
+        var fin = parseRaceTime(document.getElementById('meet-time').value);
+        var info = computeSplitDetails(f50, fin);
+        if (!info) {
+          previewEl.textContent = '2nd 50m / Back-Half calculation: enter First 50m Split & Final Time to preview.';
+          return;
+        }
+        previewEl.textContent =
+          '1st 50m: ' + formatRaceTime(info.first50) +
+          ' · 2nd 50m (Final - 1st 50m): ' + formatRaceTime(info.secondHalf) +
+          ' · ' + info.pacingLabel;
+      }
+
+      function drawLastTwoMeetsGraph(meetItems) {
+        var canvas = document.getElementById('last-two-meets-canvas');
+        var summaryEl = document.getElementById('last-two-meets-summary');
+        var courseSelect = document.getElementById('meet-course-filter');
+        var eventSelect = document.getElementById('meet-graph-filter');
+        if (!canvas || !summaryEl) return;
+
+        var ctx = canvas.getContext('2d');
+        var w = canvas.width;
+        var h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        var selectedCourse = courseSelect ? courseSelect.value : '__ALL_COURSE__';
+        var selectedEvent = eventSelect ? eventSelect.value : '__ALL__';
+
+        var filtered = meetItems.filter(function (m) {
+          var matchCourse = !selectedCourse || selectedCourse === '__ALL_COURSE__' || m.course === selectedCourse;
+          var matchEvent = !selectedEvent || selectedEvent === '__ALL__' || m.eventKey === selectedEvent;
+          return matchCourse && matchEvent;
+        });
+
+        var orderedAsc = filtered.slice().sort(function (a, b) {
+          return String(a.date).localeCompare(String(b.date)) || (a.id - b.id);
+        });
+
+        ctx.fillStyle = '#f0f9ff';
+        ctx.fillRect(68, 26, w - 98, h - 76);
+
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1;
+        for (var lane = 1; lane <= 4; lane++) {
+          var ly = 26 + ((h - 76) / 5) * lane;
+          ctx.beginPath();
+          ctx.moveTo(68, ly);
+          ctx.lineTo(w - 30, ly);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(68, 26);
+        ctx.lineTo(w - 30, 58);
+        ctx.moveTo(68, h - 50);
+        ctx.lineTo(w - 30, h - 82);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (orderedAsc.length < 2) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 14px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Log at least 2 matching race results to plot and summarize your last 2 meets.', w / 2, h / 2 - 4);
+          summaryEl.textContent = 'Log at least 2 race results in the selected course/event filter to see the last-2-meets summary and graph comparison.';
+          return;
+        }
+
+        var prevRace = orderedAsc[orderedAsc.length - 2];
+        var latestRace = orderedAsc[orderedAsc.length - 1];
+        var maxSec = Math.max(Number(prevRace.seconds) || 1, Number(latestRace.seconds) || 1);
+        var scaleMax = maxSec * 1.15;
+        var yTop = 36;
+        var yBottom = h - 60;
+        var plotH = yBottom - yTop;
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        for (var t = 0; t <= 4; t++) {
+          var ratio = t / 4;
+          var secLabel = (scaleMax * ratio).toFixed(1) + 's';
+          var ty = yBottom - plotH * ratio;
+          ctx.fillText(secLabel, 61, ty + 4);
+        }
+
+        var bars = [
+          {
+            label: 'Previous Meet',
+            sub: prevRace.date + ' · ' + prevRace.meetName + ' (' + (prevRace.course || 'SCM') + ')',
+            seconds: Number(prevRace.seconds),
+            first50: prevRace.first50Seconds || null,
+            second50: prevRace.second50Seconds || null,
+            formatted: prevRace.formattedTime,
+            color: '#64748b'
+          },
+          {
+            label: 'Latest Meet',
+            sub: latestRace.date + ' · ' + latestRace.meetName + ' (' + (latestRace.course || 'SCM') + ')',
+            seconds: Number(latestRace.seconds),
+            first50: latestRace.first50Seconds || null,
+            second50: latestRace.second50Seconds || null,
+            formatted: latestRace.formattedTime,
+            color: Number(latestRace.seconds) <= Number(prevRace.seconds) ? '#0284c7' : '#d97706'
+          }
+        ];
+
+        var barWidth = 140;
+        var centers = [Math.round(w * 0.34), Math.round(w * 0.68)];
+
+        bars.forEach(function (b, idx) {
+          var cx = centers[idx];
+          var barH = Math.max(18, Math.round((b.seconds / scaleMax) * plotH));
+          var by = yBottom - barH;
+
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.moveTo(cx - barWidth * 0.42, yBottom);
+          ctx.lineTo(cx - barWidth * 0.5, by + 6);
+          ctx.quadraticCurveTo(cx, by - 4, cx + barWidth * 0.5, by + 6);
+          ctx.lineTo(cx + barWidth * 0.42, yBottom);
+          ctx.closePath();
+          ctx.fill();
+
+          if (b.first50 && b.first50 > 0 && b.first50 < b.seconds) {
+            var splitY = yBottom - Math.round((b.first50 / scaleMax) * plotH);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - barWidth * 0.38, splitY);
+            ctx.lineTo(cx + barWidth * 0.38, splitY);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#0b2545';
+          ctx.font = '700 13px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          var topLabel = b.formatted + ' (' + b.seconds.toFixed(2) + 's)';
+          if (b.first50 && b.second50) {
+            topLabel += ' · 50s: ' + b.first50.toFixed(2) + ' / ' + b.second50.toFixed(2);
+          }
+          ctx.fillText(topLabel, cx, Math.max(16, by - 8));
+
+          ctx.fillStyle = '#0b2545';
+          ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+          ctx.fillText(b.label, cx, h - 28);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+          ctx.fillText(b.sub, cx, h - 11);
+        });
+
+        var diff = Number((latestRace.seconds - prevRace.seconds).toFixed(2));
+        var verdict = diff < 0
+          ? 'Improved by ' + Math.abs(diff).toFixed(2) + 's faster'
+          : diff > 0
+            ? 'Slower by +' + diff.toFixed(2) + 's'
+            : 'Exact same time (0.00s change)';
+
+        var parts = [
+          latestRace.eventKey + ' vs. ' + prevRace.eventKey + ': ' + verdict +
+          ' (' + latestRace.formattedTime + ' vs. ' + prevRace.formattedTime + ').'
+        ];
+
+        if (prevRace.first50Seconds && prevRace.second50Seconds && latestRace.first50Seconds && latestRace.second50Seconds) {
+          var d50 = Number((latestRace.first50Seconds - prevRace.first50Seconds).toFixed(2));
+          var dBack = Number((latestRace.second50Seconds - prevRace.second50Seconds).toFixed(2));
+          parts.push(
+            'Splits — 1st 50m: ' + latestRace.first50Seconds.toFixed(2) + 's (' + (d50 <= 0 ? '' : '+') + d50.toFixed(2) + 's) · ' +
+            '2nd 50m (Final - 1st 50m): ' + latestRace.second50Seconds.toFixed(2) + 's (' + (dBack <= 0 ? '' : '+') + dBack.toFixed(2) + 's).'
+          );
+        }
+
+        summaryEl.textContent = parts.join(' ');
+      }
+
+      function setActiveTab(tabName) {
+        var buttons = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.view-panel');
+        for (var i = 0; i < buttons.length; i++) {
+          var isBtn = buttons[i].getAttribute('data-tab') === tabName;
+          buttons[i].classList.toggle('is-active', isBtn);
+        }
+        for (var j = 0; j < panels.length; j++) {
+          var isPanel = panels[j].id === 'panel-' + tabName;
+          panels[j].classList.toggle('is-active', isPanel);
+        }
+        if (tabName === 'meets') {
+          drawLastTwoMeetsGraph(readItems('meets'));
+        }
+      }
+
       function renderAll() {
         var swimItems = readItems('swim').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
         var gymItems = readItems('gym').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
         var meetItems = readItems('meets').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
 
         syncLinkedSwimOptions(swimItems);
+        syncMeetFilterOptions(meetItems);
 
         var swimById = {};
         swimItems.forEach(function (s) { swimById[String(s.id)] = s; });
@@ -903,6 +1293,8 @@
           pbHintEl.textContent = 'No meet times logged yet';
         }
 
+        drawLastTwoMeetsGraph(meetItems);
+
         var meetList = document.getElementById('meet-list');
         meetList.innerHTML = '';
         if (!meetItems.length) {
@@ -917,6 +1309,7 @@
                 '<div class="session-title-row">' +
                   '<span class="session-date"></span>' +
                   '<span class="session-era-tag"></span>' +
+                  '<span class="session-pool-tag"></span>' +
                   '<h4 class="session-focus"></h4>' +
                 '</div>' +
                 '<p class="session-metrics"></p>' +
@@ -925,6 +1318,7 @@
             var row = card.querySelector('.session-title-row');
             card.querySelector('.session-date').textContent = race.date;
             card.querySelector('.session-era-tag').textContent = race.era;
+            card.querySelector('.session-pool-tag').textContent = formatCourseShort(race.course || 'SCM');
             card.querySelector('.session-focus').textContent = race.eventKey + ' — ' + race.formattedTime;
 
             if (info.isPb) {
@@ -939,8 +1333,12 @@
               row.appendChild(plBadge);
             }
 
+            var splitLine = '';
+            if (race.first50Seconds && race.second50Seconds) {
+              splitLine = ' · 1st 50m: ' + formatRaceTime(race.first50Seconds) + ' · 2nd 50m: ' + formatRaceTime(race.second50Seconds);
+            }
             card.querySelector('.session-metrics').textContent =
-              'Meet: ' + race.meetName + ' · Event Best: ' + formatRaceTime(info.best);
+              'Meet: ' + race.meetName + ' · Event Best: ' + formatRaceTime(info.best) + splitLine;
             if (race.notes) card.querySelector('.session-notes').textContent = race.notes;
 
             var del = document.createElement('button');
@@ -964,6 +1362,25 @@
         });
       }
 
+      var courseFilterEl = document.getElementById('meet-course-filter');
+      if (courseFilterEl) {
+        courseFilterEl.addEventListener('change', function () {
+          drawLastTwoMeetsGraph(readItems('meets'));
+        });
+      }
+
+      var eventFilterEl = document.getElementById('meet-graph-filter');
+      if (eventFilterEl) {
+        eventFilterEl.addEventListener('change', function () {
+          drawLastTwoMeetsGraph(readItems('meets'));
+        });
+      }
+
+      var split50Input = document.getElementById('meet-split-50');
+      var finalTimeInput = document.getElementById('meet-time');
+      if (split50Input) split50Input.addEventListener('input', updateSplitPreview);
+      if (finalTimeInput) finalTimeInput.addEventListener('input', updateSplitPreview);
+
       var poolSelect = document.getElementById('swim-pool');
       if (poolSelect) {
         poolSelect.addEventListener('change', function () {
@@ -977,6 +1394,49 @@
         var input = document.getElementById(id);
         if (input && !input.value) input.value = today;
       });
+
+      document.getElementById('swim-clear-form').onclick = function () {
+        document.getElementById('swim-session-form').reset();
+        document.getElementById('swim-date').value = today;
+        document.getElementById('swim-execution').value = '8';
+        applyPoolStep(document.getElementById('swim-pool').value);
+        document.getElementById('swim-form-status').textContent = 'Form cleared.';
+      };
+
+      document.getElementById('gym-clear-form').onclick = function () {
+        document.getElementById('gym-session-form').reset();
+        document.getElementById('gym-date').value = today;
+        document.getElementById('gym-effort').value = '8';
+        document.getElementById('gym-form-status').textContent = 'Form cleared.';
+      };
+
+      document.getElementById('meet-clear-form').onclick = function () {
+        document.getElementById('meet-form').reset();
+        document.getElementById('meet-date').value = today;
+        updateSplitPreview();
+        document.getElementById('meet-form-status').textContent = 'Form cleared.';
+      };
+
+      document.getElementById('swim-clear-all').onclick = function () {
+        if (window.confirm('Clear all logged swim sessions?')) {
+          writeItems('swim', []);
+          renderAll();
+        }
+      };
+
+      document.getElementById('gym-clear-all').onclick = function () {
+        if (window.confirm('Clear all logged gym sessions?')) {
+          writeItems('gym', []);
+          renderAll();
+        }
+      };
+
+      document.getElementById('meet-clear-all').onclick = function () {
+        if (window.confirm('Clear all logged race results?')) {
+          writeItems('meets', []);
+          renderAll();
+        }
+      };
 
       document.getElementById('swim-session-form').onsubmit = function (e) {
         e.preventDefault();
@@ -1052,16 +1512,24 @@
         e.preventDefault();
         var date = document.getElementById('meet-date').value;
         var meetName = document.getElementById('meet-name').value.trim();
+        var course = document.getElementById('meet-course').value;
         var distance = document.getElementById('meet-distance').value;
         var stroke = document.getElementById('meet-stroke').value;
-        var course = document.getElementById('meet-course').value;
+        var rawSplit50 = document.getElementById('meet-split-50').value.trim();
         var rawTime = document.getElementById('meet-time').value.trim();
         var notes = document.getElementById('meet-notes').value.trim();
         var seconds = parseRaceTime(rawTime);
+        var split50Raw = rawSplit50 ? parseRaceTime(rawSplit50) : NaN;
+        var splitInfo = computeSplitDetails(split50Raw, seconds);
         var statusEl = document.getElementById('meet-form-status');
 
         if (!date || !meetName || isNaN(seconds)) {
-          statusEl.textContent = 'Enter a valid date, meet name, and race time.';
+          statusEl.textContent = 'Enter a valid date, meet name, and final race time.';
+          return;
+        }
+
+        if (rawSplit50 && !splitInfo) {
+          statusEl.textContent = 'First 50m split must be faster than the final race time.';
           return;
         }
 
@@ -1072,9 +1540,12 @@
           date: date,
           era: getEra(date),
           meetName: meetName,
+          course: course,
           eventKey: eventKey,
           seconds: seconds,
           formattedTime: formatRaceTime(seconds),
+          first50Seconds: splitInfo ? splitInfo.first50 : null,
+          second50Seconds: splitInfo ? splitInfo.secondHalf : null,
           notes: notes
         });
         writeItems('meets', items);
@@ -1082,11 +1553,15 @@
         this.reset();
         document.getElementById('meet-date').value = today;
         document.getElementById('meet-course').value = course;
-        statusEl.textContent = 'Race saved.';
+        updateSplitPreview();
+        statusEl.textContent = splitInfo
+          ? 'Saved · 2nd 50m split: ' + formatRaceTime(splitInfo.secondHalf)
+          : 'Race saved.';
         renderAll();
       };
 
       setActiveTab('overview');
+      updateSplitPreview();
       renderAll();
     })();
   </script>
