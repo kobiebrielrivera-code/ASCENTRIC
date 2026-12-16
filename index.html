@@ -37,17 +37,17 @@
         <div class="summary-grid">
           <article class="stat-card">
             <span class="stat-label">Latest PB Trend</span>
-            <strong class="stat-value">--</strong>
+            <strong class="stat-value" id="stat-pb-trend">--</strong>
             <span class="stat-hint">No meet times logged yet</span>
           </article>
           <article class="stat-card">
             <span class="stat-label">Swim Adherence</span>
-            <strong class="stat-value">--</strong>
-            <span class="stat-hint">Prescribed vs. completed</span>
+            <strong class="stat-value" id="stat-swim-adherence">--</strong>
+            <span class="stat-hint" id="stat-swim-hint">Prescribed vs. completed</span>
           </article>
           <article class="stat-card">
             <span class="stat-label">Gym Consistency</span>
-            <strong class="stat-value">--</strong>
+            <strong class="stat-value" id="stat-gym-consistency">--</strong>
             <span class="stat-hint">Dryland &amp; strength logs</span>
           </article>
         </div>
@@ -58,9 +58,88 @@
           <h2 id="heading-swim">Swim Sessions</h2>
           <p class="panel-subtitle">Log pool workouts, coach prescriptions, and how closely you executed them.</p>
         </div>
-        <article class="placeholder-card">
-          <p>Swim session logger and execution tracker will go here in the next steps.</p>
-        </article>
+
+        <form id="swim-session-form" class="session-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="swim-date" name="date" required />
+            </label>
+
+            <label class="field">
+              <span>Focus / Main Set</span>
+              <input
+                type="text"
+                id="swim-focus"
+                name="focus"
+                placeholder="e.g. Threshold freestyle + turns"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Prescribed Distance (m)</span>
+              <input
+                type="number"
+                id="swim-prescribed"
+                name="prescribedMeters"
+                min="100"
+                step="50"
+                placeholder="e.g. 3600"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Completed Distance (m)</span>
+              <input
+                type="number"
+                id="swim-completed"
+                name="completedMeters"
+                min="0"
+                step="50"
+                placeholder="e.g. 3400"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Execution Score (1–10)</span>
+              <input
+                type="number"
+                id="swim-execution"
+                name="executionScore"
+                min="1"
+                max="10"
+                step="1"
+                value="8"
+                required
+              />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Notes (pace feel, breaks, coach feedback)</span>
+            <textarea
+              id="swim-notes"
+              name="notes"
+              rows="2"
+              placeholder="How did the set feel? Any fatigue or pacing notes?"
+            ></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Save Swim Session</button>
+            <span id="swim-form-status" class="form-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="log-section">
+          <h3>Logged Swim Sessions</h3>
+          <div id="swim-session-list" class="log-list">
+            <p class="empty-state">No swim sessions logged yet. Add your first session above.</p>
+          </div>
+        </div>
       </section>
 
       <section id="panel-gym" class="view-panel" aria-labelledby="heading-gym" hidden>
