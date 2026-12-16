@@ -1,0 +1,86 @@
+:root {
+  --navy-900: #08182b;
+  --navy-800: #0f2947;
+  --aqua-500: #0ea5e9;
+  --aqua-400: #38bdf8;
+  --white: #ffffff;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-600: #475569;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--gray-100);
+  color: var(--navy-900);
+  line-height: 1.5;
+  padding: 2rem 1rem;
+}
+
+.foundation-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.foundation-header {
+  background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+  color: var(--white);
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.badge {
+  display: inline-block;
+  background-color: rgba(56, 189, 248, 0.18);
+  color: var(--aqua-400);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.subtitle {
+  color: #cbd5e1;
+  margin-top: 0.35rem;
+}
+
+.card {
+  background-color: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.status-list {
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.status-list li {
+  padding: 0.6rem 0.85rem;
+  background-color: var(--gray-100);
+  border-left: 4px solid var(--aqua-500);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.meta {
+  color: var(--gray-600);
+  font-size: 0.9rem;
+}
