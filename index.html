@@ -4,7 +4,346 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwimProgress — Swimming Performance &amp; Development</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    :root {
+      --navy-900: #0b2545;
+      --navy-800: #13315c;
+      --aqua-500: #0ea5e9;
+      --aqua-600: #0284c7;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-600: #475569;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--gray-50);
+      color: var(--navy-900);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: var(--white);
+      padding: 1.25rem 1.5rem;
+      border-radius: 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.2rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.65rem;
+    }
+
+    .era-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .era-label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .era-pill {
+      background-color: rgba(14, 165, 233, 0.22);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--gray-200);
+      background-color: var(--white);
+      color: var(--navy-900);
+      font: inherit;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--aqua-500);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--aqua-600);
+      border-color: var(--aqua-600);
+      color: var(--white);
+    }
+
+    .workspace {
+      background-color: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    .panel-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-header h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.3rem;
+    }
+
+    .panel-subtitle {
+      margin: 0;
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .summary-grid,
+    .era-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card,
+    .era-box {
+      background-color: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-label,
+    .era-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value,
+    .era-box-stat {
+      font-size: 1.2rem;
+      color: var(--navy-900);
+    }
+
+    .stat-hint {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+    }
+
+    .session-form {
+      background-color: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      font: inherit;
+      font-weight: 400;
+      color: var(--navy-900);
+      background-color: var(--white);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: 2px solid var(--aqua-500);
+      outline-offset: 1px;
+      border-color: var(--aqua-500);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background-color: var(--aqua-600);
+      color: var(--white);
+      font: inherit;
+      font-weight: 600;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--aqua-500);
+    }
+
+    .form-status {
+      font-size: 0.86rem;
+      color: var(--gray-600);
+    }
+
+    .log-section h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      background-color: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .session-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .session-date {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--aqua-600);
+    }
+
+    .session-era-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .badge-pb {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background-color: #dcfce7;
+      color: #166534;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .badge-plateau {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .session-focus {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .session-metrics,
+    .session-notes,
+    .empty-state {
+      margin: 0.2rem 0 0;
+      font-size: 0.88rem;
+      color: var(--gray-600);
+    }
+
+    .delete-btn {
+      appearance: none;
+      border: 1px solid #fecaca;
+      background-color: #fff1f2;
+      color: #be123c;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      background-color: #ffe4e6;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -28,9 +367,9 @@
     </nav>
 
     <main class="workspace">
-      <section id="panel-overview" class="view-panel is-active" aria-labelledby="heading-overview">
+      <section id="panel-overview" class="view-panel is-active">
         <div class="panel-header">
-          <h2 id="heading-overview">Overview &amp; Improvement Check</h2>
+          <h2>Overview &amp; Improvement Check</h2>
           <p class="panel-subtitle">Compare Pre-2027 vs. 2027+ coaching periods, consistency, and PB momentum.</p>
         </div>
 
@@ -38,7 +377,7 @@
           <article class="stat-card">
             <span class="stat-label">Latest PB Trend</span>
             <strong class="stat-value" id="stat-pb-trend">--</strong>
-            <span class="stat-hint">No meet times logged yet</span>
+            <span class="stat-hint" id="stat-pb-hint">No meet times logged yet</span>
           </article>
           <article class="stat-card">
             <span class="stat-label">Swim Adherence</span>
@@ -48,122 +387,567 @@
           <article class="stat-card">
             <span class="stat-label">Gym Consistency</span>
             <strong class="stat-value" id="stat-gym-consistency">--</strong>
-            <span class="stat-hint">Dryland &amp; strength logs</span>
+            <span class="stat-hint" id="stat-gym-hint">Dryland &amp; strength logs</span>
           </article>
         </div>
       </section>
 
-      <section id="panel-swim" class="view-panel" aria-labelledby="heading-swim" hidden>
+      <section id="panel-swim" class="view-panel">
         <div class="panel-header">
-          <h2 id="heading-swim">Swim Sessions</h2>
-          <p class="panel-subtitle">Log pool workouts, coach prescriptions, and how closely you executed them.</p>
+          <h2>Swim Sessions</h2>
+          <p class="panel-subtitle">Log pool workouts, coach prescriptions, and execution scores.</p>
         </div>
 
         <form id="swim-session-form" class="session-form">
           <div class="form-grid">
             <label class="field">
               <span>Date</span>
-              <input type="date" id="swim-date" name="date" required />
+              <input type="date" id="swim-date" required />
             </label>
-
             <label class="field">
               <span>Focus / Main Set</span>
-              <input
-                type="text"
-                id="swim-focus"
-                name="focus"
-                placeholder="e.g. Threshold freestyle + turns"
-                required
-              />
+              <input type="text" id="swim-focus" placeholder="e.g. Threshold freestyle + turns" required />
             </label>
-
             <label class="field">
               <span>Prescribed Distance (m)</span>
-              <input
-                type="number"
-                id="swim-prescribed"
-                name="prescribedMeters"
-                min="100"
-                step="50"
-                placeholder="e.g. 3600"
-                required
-              />
+              <input type="number" id="swim-prescribed" min="100" step="50" placeholder="e.g. 3600" required />
             </label>
-
             <label class="field">
               <span>Completed Distance (m)</span>
-              <input
-                type="number"
-                id="swim-completed"
-                name="completedMeters"
-                min="0"
-                step="50"
-                placeholder="e.g. 3400"
-                required
-              />
+              <input type="number" id="swim-completed" min="0" step="50" placeholder="e.g. 3400" required />
             </label>
-
             <label class="field">
               <span>Execution Score (1–10)</span>
-              <input
-                type="number"
-                id="swim-execution"
-                name="executionScore"
-                min="1"
-                max="10"
-                step="1"
-                value="8"
-                required
-              />
+              <input type="number" id="swim-execution" min="1" max="10" step="1" value="8" required />
             </label>
           </div>
-
           <label class="field">
-            <span>Notes (pace feel, breaks, coach feedback)</span>
-            <textarea
-              id="swim-notes"
-              name="notes"
-              rows="2"
-              placeholder="How did the set feel? Any fatigue or pacing notes?"
-            ></textarea>
+            <span>Notes</span>
+            <textarea id="swim-notes" rows="2" placeholder="Pace feel, breaks, coach feedback"></textarea>
           </label>
-
           <div class="form-actions">
             <button type="submit" class="primary-btn">Save Swim Session</button>
-            <span id="swim-form-status" class="form-status" role="status" aria-live="polite"></span>
+            <span id="swim-form-status" class="form-status" role="status"></span>
           </div>
         </form>
 
         <div class="log-section">
           <h3>Logged Swim Sessions</h3>
           <div id="swim-session-list" class="log-list">
-            <p class="empty-state">No swim sessions logged yet. Add your first session above.</p>
+            <p class="empty-state">No swim sessions logged yet.</p>
           </div>
         </div>
       </section>
 
-      <section id="panel-gym" class="view-panel" aria-labelledby="heading-gym" hidden>
+      <section id="panel-gym" class="view-panel">
         <div class="panel-header">
-          <h2 id="heading-gym">Gym Sessions</h2>
+          <h2>Gym Sessions</h2>
           <p class="panel-subtitle">Track strength, mobility, and dryland sessions supporting your pool work.</p>
         </div>
-        <article class="placeholder-card">
-          <p>Gym session tracker will go here in the next steps.</p>
-        </article>
+
+        <form id="gym-session-form" class="session-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="gym-date" required />
+            </label>
+            <label class="field">
+              <span>Workout Focus</span>
+              <input type="text" id="gym-focus" placeholder="e.g. Rotator cuff, core & explosive pull" required />
+            </label>
+            <label class="field">
+              <span>Duration (min)</span>
+              <input type="number" id="gym-duration" min="5" step="5" placeholder="e.g. 45" required />
+            </label>
+            <label class="field">
+              <span>Consistency / Effort (1–10)</span>
+              <input type="number" id="gym-effort" min="1" max="10" step="1" value="8" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Notes</span>
+            <textarea id="gym-notes" rows="2" placeholder="Exercises, loads, or shoulder/mobility notes"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Save Gym Session</button>
+            <span id="gym-form-status" class="form-status" role="status"></span>
+          </div>
+        </form>
+
+        <div class="log-section">
+          <h3>Logged Gym Sessions</h3>
+          <div id="gym-session-list" class="log-list">
+            <p class="empty-state">No gym sessions logged yet.</p>
+          </div>
+        </div>
       </section>
 
-      <section id="panel-meets" class="view-panel" aria-labelledby="heading-meets" hidden>
+      <section id="panel-meets" class="view-panel">
         <div class="panel-header">
-          <h2 id="heading-meets">Meets &amp; Personal Bests</h2>
+          <h2>Meets &amp; Personal Bests</h2>
           <p class="panel-subtitle">Record race times, spot personal bests or plateaus, and compare eras.</p>
         </div>
-        <article class="placeholder-card">
-          <p>Meet results, PB tracking, and stagnation checks will go here in the next steps.</p>
-        </article>
+
+        <div class="era-compare-grid">
+          <article class="era-box">
+            <span class="era-box-title">Pre-2027 Era</span>
+            <strong class="era-box-stat" id="pre2027-summary">0 races · No PB yet</strong>
+          </article>
+          <article class="era-box">
+            <span class="era-box-title">2027+ Era</span>
+            <strong class="era-box-stat" id="post2027-summary">0 races · No PB yet</strong>
+          </article>
+        </div>
+
+        <form id="meet-form" class="session-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="meet-date" required />
+            </label>
+            <label class="field">
+              <span>Meet Name</span>
+              <input type="text" id="meet-name" placeholder="e.g. Regional Invite" required />
+            </label>
+            <label class="field">
+              <span>Distance</span>
+              <select id="meet-distance">
+                <option value="50m">50m</option>
+                <option value="100m" selected>100m</option>
+                <option value="200m">200m</option>
+                <option value="400m">400m</option>
+                <option value="800m">800m</option>
+                <option value="1500m">1500m</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Stroke</span>
+              <select id="meet-stroke">
+                <option value="Freestyle" selected>Freestyle</option>
+                <option value="Backstroke">Backstroke</option>
+                <option value="Breaststroke">Breaststroke</option>
+                <option value="Butterfly">Butterfly</option>
+                <option value="IM">IM</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Course</span>
+              <select id="meet-course">
+                <option value="LCM" selected>LCM (50m)</option>
+                <option value="SCM">SCM (25m)</option>
+                <option value="SCY">SCY (25yd)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Race Time (MM:SS.ms or SS.ms)</span>
+              <input type="text" id="meet-time" placeholder="e.g. 58.42 or 2:04.19" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Race Notes</span>
+            <textarea id="meet-notes" rows="2" placeholder="Splits, starts, turns, or taper notes"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Save Race Result</button>
+            <span id="meet-form-status" class="form-status" role="status"></span>
+          </div>
+        </form>
+
+        <div class="log-section">
+          <h3>Logged Race Results</h3>
+          <div id="meet-list" class="log-list">
+            <p class="empty-state">No race results logged yet.</p>
+          </div>
+        </div>
       </section>
     </main>
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <script>
+    (function () {
+      var STORAGE_KEYS = {
+        swim: 'swimprogress.swimSessions.v1',
+        gym: 'swimprogress.gymSessions.v1',
+        meets: 'swimprogress.meets.v1'
+      };
+      var memoryStore = { swim: [], gym: [], meets: [] };
+
+      function getEra(dateStr) {
+        var year = Number(String(dateStr || '').slice(0, 4)) || new Date().getFullYear();
+        return year >= 2027 ? '2027+ Era' : 'Pre-2027 Era';
+      }
+
+      function readItems(kind) {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEYS[kind]);
+          if (!raw) return memoryStore[kind].slice();
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : memoryStore[kind].slice();
+        } catch (_err) {
+          return memoryStore[kind].slice();
+        }
+      }
+
+      function writeItems(kind, items) {
+        memoryStore[kind] = items.slice();
+        try {
+          window.localStorage.setItem(STORAGE_KEYS[kind], JSON.stringify(items));
+        } catch (_err) {}
+      }
+
+      function setActiveTab(tabName) {
+        var buttons = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.view-panel');
+        for (var i = 0; i < buttons.length; i++) {
+          var isBtn = buttons[i].getAttribute('data-tab') === tabName;
+          buttons[i].classList.toggle('is-active', isBtn);
+        }
+        for (var j = 0; j < panels.length; j++) {
+          var isPanel = panels[j].id === 'panel-' + tabName;
+          panels[j].classList.toggle('is-active', isPanel);
+        }
+      }
+
+      function parseRaceTime(raw) {
+        var text = String(raw || '').trim();
+        if (!text) return NaN;
+        if (text.indexOf(':') !== -1) {
+          var parts = text.split(':');
+          if (parts.length !== 2) return NaN;
+          var mins = Number(parts[0]);
+          var secs = Number(parts[1]);
+          if (isNaN(mins) || isNaN(secs) || mins < 0 || secs < 0) return NaN;
+          return mins * 60 + secs;
+        }
+        var secsOnly = Number(text);
+        return isNaN(secsOnly) || secsOnly <= 0 ? NaN : secsOnly;
+      }
+
+      function formatRaceTime(totalSeconds) {
+        if (typeof totalSeconds !== 'number' || isNaN(totalSeconds) || totalSeconds <= 0) return '--';
+        var mins = Math.floor(totalSeconds / 60);
+        var rem = (totalSeconds - mins * 60).toFixed(2);
+        if (mins > 0) {
+          return mins + ':' + (Number(rem) < 10 ? '0' + rem : rem);
+        }
+        return rem + 's';
+      }
+
+      function renderAll() {
+        var swimItems = readItems('swim').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        var gymItems = readItems('gym').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        var meetItems = readItems('meets').sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+        var adhEl = document.getElementById('stat-swim-adherence');
+        var adhHint = document.getElementById('stat-swim-hint');
+        if (swimItems.length) {
+          var pSum = 0, cSum = 0;
+          for (var i = 0; i < swimItems.length; i++) {
+            pSum += Number(swimItems[i].prescribed) || 0;
+            cSum += Number(swimItems[i].completed) || 0;
+          }
+          var pct = pSum > 0 ? Math.round((cSum / pSum) * 100) : 0;
+          adhEl.textContent = pct + '%';
+          adhHint.textContent = cSum.toLocaleString() + 'm / ' + pSum.toLocaleString() + 'm (' + swimItems.length + ' log(s))';
+        } else {
+          adhEl.textContent = '--';
+          adhHint.textContent = 'Prescribed vs. completed';
+        }
+
+        var gymEl = document.getElementById('stat-gym-consistency');
+        var gymHint = document.getElementById('stat-gym-hint');
+        if (gymItems.length) {
+          var effSum = 0;
+          for (var g = 0; g < gymItems.length; g++) {
+            effSum += Number(gymItems[g].effort) || 0;
+          }
+          gymEl.textContent = gymItems.length + ' session' + (gymItems.length === 1 ? '' : 's');
+          gymHint.textContent = 'Avg effort/consistency: ' + (effSum / gymItems.length).toFixed(1) + '/10';
+        } else {
+          gymEl.textContent = '--';
+          gymHint.textContent = 'Dryland & strength logs';
+        }
+
+        var swimList = document.getElementById('swim-session-list');
+        swimList.innerHTML = '';
+        if (!swimItems.length) {
+          swimList.innerHTML = '<p class="empty-state">No swim sessions logged yet.</p>';
+        } else {
+          swimItems.forEach(function (item) {
+            var card = document.createElement('article');
+            card.className = 'session-item';
+            var sPct = item.prescribed > 0 ? Math.round((item.completed / item.prescribed) * 100) : 0;
+            card.innerHTML =
+              '<div>' +
+                '<div class="session-title-row">' +
+                  '<span class="session-date"></span>' +
+                  '<span class="session-era-tag"></span>' +
+                  '<h4 class="session-focus"></h4>' +
+                '</div>' +
+                '<p class="session-metrics"></p>' +
+                (item.notes ? '<p class="session-notes"></p>' : '') +
+              '</div>';
+            card.querySelector('.session-date').textContent = item.date;
+            card.querySelector('.session-era-tag').textContent = item.era;
+            card.querySelector('.session-focus').textContent = item.focus;
+            card.querySelector('.session-metrics').textContent =
+              'Volume: ' + Number(item.completed).toLocaleString() + 'm / ' + Number(item.prescribed).toLocaleString() + 'm (' + sPct + '%) · Execution: ' + item.execution + '/10';
+            if (item.notes) card.querySelector('.session-notes').textContent = item.notes;
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'delete-btn';
+            del.textContent = 'Delete';
+            del.onclick = function () {
+              writeItems('swim', readItems('swim').filter(function (x) { return x.id !== item.id; }));
+              renderAll();
+            };
+            card.appendChild(del);
+            swimList.appendChild(card);
+          });
+        }
+
+        var gymList = document.getElementById('gym-session-list');
+        gymList.innerHTML = '';
+        if (!gymItems.length) {
+          gymList.innerHTML = '<p class="empty-state">No gym sessions logged yet.</p>';
+        } else {
+          gymItems.forEach(function (item) {
+            var card = document.createElement('article');
+            card.className = 'session-item';
+            card.innerHTML =
+              '<div>' +
+                '<div class="session-title-row">' +
+                  '<span class="session-date"></span>' +
+                  '<span class="session-era-tag"></span>' +
+                  '<h4 class="session-focus"></h4>' +
+                '</div>' +
+                '<p class="session-metrics"></p>' +
+                (item.notes ? '<p class="session-notes"></p>' : '') +
+              '</div>';
+            card.querySelector('.session-date').textContent = item.date;
+            card.querySelector('.session-era-tag').textContent = item.era;
+            card.querySelector('.session-focus').textContent = item.focus;
+            card.querySelector('.session-metrics').textContent =
+              'Duration: ' + item.duration + ' min · Effort/Consistency: ' + item.effort + '/10';
+            if (item.notes) card.querySelector('.session-notes').textContent = item.notes;
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'delete-btn';
+            del.textContent = 'Delete';
+            del.onclick = function () {
+              writeItems('gym', readItems('gym').filter(function (x) { return x.id !== item.id; }));
+              renderAll();
+            };
+            card.appendChild(del);
+            gymList.appendChild(card);
+          });
+        }
+
+        var chrono = meetItems.slice().sort(function (a, b) {
+          return String(a.date).localeCompare(String(b.date)) || (a.id - b.id);
+        });
+        var bestMap = {};
+        var streakMap = {};
+        var metaMap = {};
+
+        chrono.forEach(function (race) {
+          var prevBest = bestMap[race.eventKey];
+          var streak = streakMap[race.eventKey] || 0;
+          if (prevBest === undefined || race.seconds < prevBest) {
+            var diff = prevBest === undefined ? null : Number((prevBest - race.seconds).toFixed(2));
+            bestMap[race.eventKey] = race.seconds;
+            streakMap[race.eventKey] = 0;
+            metaMap[race.id] = { isPb: true, isPlateau: false, diff: diff, best: race.seconds };
+          } else {
+            var nextStreak = streak + 1;
+            streakMap[race.eventKey] = nextStreak;
+            metaMap[race.id] = { isPb: false, isPlateau: nextStreak >= 2, diff: null, best: prevBest };
+          }
+        });
+
+        var preRaces = meetItems.filter(function (m) { return String(m.era).indexOf('Pre-') === 0; });
+        var postRaces = meetItems.filter(function (m) { return String(m.era).indexOf('Pre-') !== 0; });
+
+        function summarizeEra(arr) {
+          if (!arr.length) return '0 races · No PB yet';
+          var pbs = arr.filter(function (m) { return metaMap[m.id] && metaMap[m.id].isPb; }).length;
+          var fastest = Math.min.apply(null, arr.map(function (m) { return m.seconds; }));
+          return arr.length + ' race(s) · ' + pbs + ' PB(s) · Best ' + formatRaceTime(fastest);
+        }
+
+        document.getElementById('pre2027-summary').textContent = summarizeEra(preRaces);
+        document.getElementById('post2027-summary').textContent = summarizeEra(postRaces);
+
+        var pbTrendEl = document.getElementById('stat-pb-trend');
+        var pbHintEl = document.getElementById('stat-pb-hint');
+        if (meetItems.length) {
+          var totalPbs = meetItems.filter(function (m) { return metaMap[m.id] && metaMap[m.id].isPb; }).length;
+          var plateaus = meetItems.filter(function (m) { return metaMap[m.id] && metaMap[m.id].isPlateau; }).length;
+          var latest = meetItems[0];
+          var latestMeta = metaMap[latest.id];
+          pbTrendEl.textContent = totalPbs + ' PB' + (totalPbs === 1 ? '' : 's');
+          if (latestMeta && latestMeta.isPb && latestMeta.diff !== null) {
+            pbHintEl.textContent = 'Latest: ' + latest.eventKey + ' in ' + latest.formattedTime + ' (-' + latestMeta.diff.toFixed(2) + 's)';
+          } else if (latestMeta && latestMeta.isPb) {
+            pbHintEl.textContent = 'Latest: ' + latest.eventKey + ' in ' + latest.formattedTime + ' (Opening PB)';
+          } else if (plateaus > 0) {
+            pbHintEl.textContent = 'Latest: ' + latest.eventKey + ' (' + latest.formattedTime + ') · ' + plateaus + ' plateau flag(s)';
+          } else {
+            pbHintEl.textContent = 'Latest: ' + latest.eventKey + ' in ' + latest.formattedTime;
+          }
+        } else {
+          pbTrendEl.textContent = '--';
+          pbHintEl.textContent = 'No meet times logged yet';
+        }
+
+        var meetList = document.getElementById('meet-list');
+        meetList.innerHTML = '';
+        if (!meetItems.length) {
+          meetList.innerHTML = '<p class="empty-state">No race results logged yet.</p>';
+        } else {
+          meetItems.forEach(function (race) {
+            var info = metaMap[race.id] || { isPb: false, isPlateau: false, diff: null, best: race.seconds };
+            var card = document.createElement('article');
+            card.className = 'session-item';
+            card.innerHTML =
+              '<div>' +
+                '<div class="session-title-row">' +
+                  '<span class="session-date"></span>' +
+                  '<span class="session-era-tag"></span>' +
+                  '<h4 class="session-focus"></h4>' +
+                '</div>' +
+                '<p class="session-metrics"></p>' +
+                (race.notes ? '<p class="session-notes"></p>' : '') +
+              '</div>';
+            var row = card.querySelector('.session-title-row');
+            card.querySelector('.session-date').textContent = race.date;
+            card.querySelector('.session-era-tag').textContent = race.era;
+            card.querySelector('.session-focus').textContent = race.eventKey + ' — ' + race.formattedTime;
+
+            if (info.isPb) {
+              var pbBadge = document.createElement('span');
+              pbBadge.className = 'badge-pb';
+              pbBadge.textContent = info.diff !== null ? 'PB (-' + info.diff.toFixed(2) + 's)' : 'NEW PB';
+              row.appendChild(pbBadge);
+            } else if (info.isPlateau) {
+              var plBadge = document.createElement('span');
+              plBadge.className = 'badge-plateau';
+              plBadge.textContent = 'PLATEAU CHECK';
+              row.appendChild(plBadge);
+            }
+
+            card.querySelector('.session-metrics').textContent =
+              'Meet: ' + race.meetName + ' · Event Best: ' + formatRaceTime(info.best);
+            if (race.notes) card.querySelector('.session-notes').textContent = race.notes;
+
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'delete-btn';
+            del.textContent = 'Delete';
+            del.onclick = function () {
+              writeItems('meets', readItems('meets').filter(function (x) { return x.id !== race.id; }));
+              renderAll();
+            };
+            card.appendChild(del);
+            meetList.appendChild(card);
+          });
+        }
+      }
+
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      for (var t = 0; t < tabButtons.length; t++) {
+        tabButtons[t].addEventListener('click', function () {
+          setActiveTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      var today = new Date().toISOString().slice(0, 10);
+      ['swim-date', 'gym-date', 'meet-date'].forEach(function (id) {
+        var input = document.getElementById(id);
+        if (input && !input.value) input.value = today;
+      });
+
+      document.getElementById('swim-session-form').onsubmit = function (e) {
+        e.preventDefault();
+        var date = document.getElementById('swim-date').value;
+        var focus = document.getElementById('swim-focus').value.trim();
+        var prescribed = Number(document.getElementById('swim-prescribed').value);
+        var completed = Number(document.getElementById('swim-completed').value);
+        var execution = Number(document.getElementById('swim-execution').value);
+        var notes = document.getElementById('swim-notes').value.trim();
+        if (!date || !focus) return;
+
+        var items = readItems('swim');
+        items.push({ id: Date.now(), date: date, era: getEra(date), focus: focus, prescribed: prescribed, completed: completed, execution: execution, notes: notes });
+        writeItems('swim', items);
+
+        this.reset();
+        document.getElementById('swim-date').value = today;
+        document.getElementById('swim-execution').value = '8';
+        document.getElementById('swim-form-status').textContent = 'Saved.';
+        renderAll();
+      };
+
+      document.getElementById('gym-session-form').onsubmit = function (e) {
+        e.preventDefault();
+        var date = document.getElementById('gym-date').value;
+        var focus = document.getElementById('gym-focus').value.trim();
+        var duration = Number(document.getElementById('gym-duration').value);
+        var effort = Number(document.getElementById('gym-effort').value);
+        var notes = document.getElementById('gym-notes').value.trim();
+        if (!date || !focus) return;
+
+        var items = readItems('gym');
+        items.push({ id: Date.now(), date: date, era: getEra(date), focus: focus, duration: duration, effort: effort, notes: notes });
+        writeItems('gym', items);
+
+        this.reset();
+        document.getElementById('gym-date').value = today;
+        document.getElementById('gym-effort').value = '8';
+        document.getElementById('gym-form-status').textContent = 'Saved.';
+        renderAll();
+      };
+
+      document.getElementById('meet-form').onsubmit = function (e) {
+        e.preventDefault();
+        var date = document.getElementById('meet-date').value;
+        var meetName = document.getElementById('meet-name').value.trim();
+        var distance = document.getElementById('meet-distance').value;
+        var stroke = document.getElementById('meet-stroke').value;
+        var course = document.getElementById('meet-course').value;
+        var rawTime = document.getElementById('meet-time').value.trim();
+        var notes = document.getElementById('meet-notes').value.trim();
+        var seconds = parseRaceTime(rawTime);
+        var statusEl = document.getElementById('meet-form-status');
+
+        if (!date || !meetName || isNaN(seconds)) {
+          statusEl.textContent = 'Enter a valid date, meet name, and race time.';
+          return;
+        }
+
+        var eventKey = distance + ' ' + stroke + ' (' + course + ')';
+        var items = readItems('meets');
+        items.push({
+          id: Date.now(),
+          date: date,
+          era: getEra(date),
+          meetName: meetName,
+          eventKey: eventKey,
+          seconds: seconds,
+          formattedTime: formatRaceTime(seconds),
+          notes: notes
+        });
+        writeItems('meets', items);
+
+        this.reset();
+        document.getElementById('meet-date').value = today;
+        statusEl.textContent = 'Race saved.';
+        renderAll();
+      };
+
+      setActiveTab('overview');
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
