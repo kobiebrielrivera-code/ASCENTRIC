@@ -295,6 +295,16 @@
       border-radius: 999px;
     }
 
+    .session-pool-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--navy-900);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
     .badge-pb {
       font-size: 0.74rem;
       font-weight: 700;
@@ -370,7 +380,7 @@
       <section id="panel-overview" class="view-panel is-active">
         <div class="panel-header">
           <h2>Overview &amp; Improvement Check</h2>
-          <p class="panel-subtitle">Compare Pre-2027 vs. 2027+ coaching periods, consistency, and PB momentum.</p>
+          <p class="panel-subtitle">Compare Pre-2027 vs. 2027+ coaching periods, pool course split, consistency, and PB momentum.</p>
         </div>
 
         <div class="summary-grid">
@@ -395,7 +405,7 @@
       <section id="panel-swim" class="view-panel">
         <div class="panel-header">
           <h2>Swim Sessions</h2>
-          <p class="panel-subtitle">Log pool workouts, coach prescriptions, and execution scores.</p>
+          <p class="panel-subtitle">Log short course (25m) or long course (50m) workouts, prescriptions, and execution scores.</p>
         </div>
 
         <form id="swim-session-form" class="session-form">
@@ -405,16 +415,23 @@
               <input type="date" id="swim-date" required />
             </label>
             <label class="field">
+              <span>Pool Length</span>
+              <select id="swim-pool">
+                <option value="25m" selected>Short Course Pool (25m)</option>
+                <option value="50m">Long Course Pool (50m)</option>
+              </select>
+            </label>
+            <label class="field">
               <span>Focus / Main Set</span>
               <input type="text" id="swim-focus" placeholder="e.g. Threshold freestyle + turns" required />
             </label>
             <label class="field">
               <span>Prescribed Distance (m)</span>
-              <input type="number" id="swim-prescribed" min="100" step="50" placeholder="e.g. 3600" required />
+              <input type="number" id="swim-prescribed" min="25" step="25" placeholder="e.g. 3000" required />
             </label>
             <label class="field">
               <span>Completed Distance (m)</span>
-              <input type="number" id="swim-completed" min="0" step="50" placeholder="e.g. 3400" required />
+              <input type="number" id="swim-completed" min="0" step="25" placeholder="e.g. 2800" required />
             </label>
             <label class="field">
               <span>Execution Score (1–10)</span>
@@ -423,7 +440,7 @@
           </div>
           <label class="field">
             <span>Notes</span>
-            <textarea id="swim-notes" rows="2" placeholder="Pace feel, breaks, coach feedback"></textarea>
+            <textarea id="swim-notes" rows="2" placeholder="Turn count, tempo, pace feel, or coach feedback"></textarea>
           </label>
           <div class="form-actions">
             <button type="submit" class="primary-btn">Save Swim Session</button>
@@ -485,7 +502,7 @@
       <section id="panel-meets" class="view-panel">
         <div class="panel-header">
           <h2>Meets &amp; Personal Bests</h2>
-          <p class="panel-subtitle">Record race times, spot personal bests or plateaus, and compare eras.</p>
+          <p class="panel-subtitle">Record race times by pool length, spot personal bests or plateaus, and compare eras.</p>
         </div>
 
         <div class="era-compare-grid">
@@ -510,6 +527,14 @@
               <input type="text" id="meet-name" placeholder="e.g. Regional Invite" required />
             </label>
             <label class="field">
+              <span>Pool / Course Length</span>
+              <select id="meet-course">
+                <option value="SCM" selected>Short Course Pool (25m / SCM)</option>
+                <option value="LCM">Long Course Pool (50m / LCM)</option>
+                <option value="SCY">Short Course Yards (25yd / SCY)</option>
+              </select>
+            </label>
+            <label class="field">
               <span>Distance</span>
               <select id="meet-distance">
                 <option value="50m">50m</option>
@@ -528,14 +553,6 @@
                 <option value="Breaststroke">Breaststroke</option>
                 <option value="Butterfly">Butterfly</option>
                 <option value="IM">IM</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Course</span>
-              <select id="meet-course">
-                <option value="LCM" selected>LCM (50m)</option>
-                <option value="SCM">SCM (25m)</option>
-                <option value="SCY">SCY (25yd)</option>
               </select>
             </label>
             <label class="field">
@@ -575,6 +592,23 @@
       function getEra(dateStr) {
         var year = Number(String(dateStr || '').slice(0, 4)) || new Date().getFullYear();
         return year >= 2027 ? '2027+ Era' : 'Pre-2027 Era';
+      }
+
+      function formatPoolLabel(poolVal) {
+        return poolVal === '50m' ? 'Long Course (50m)' : 'Short Course (25m)';
+      }
+
+      function applyPoolStep(poolVal) {
+        var step = poolVal === '50m' ? '50' : '25';
+        var pInput = document.getElementById('swim-prescribed');
+        var cInput = document.getElementById('swim-completed');
+        if (pInput) {
+          pInput.step = step;
+          pInput.min = step;
+        }
+        if (cInput) {
+          cInput.step = step;
+        }
       }
 
       function readItems(kind) {
@@ -641,14 +675,22 @@
         var adhEl = document.getElementById('stat-swim-adherence');
         var adhHint = document.getElementById('stat-swim-hint');
         if (swimItems.length) {
-          var pSum = 0, cSum = 0;
+          var pSum = 0, cSum = 0, m25 = 0, m50 = 0;
           for (var i = 0; i < swimItems.length; i++) {
-            pSum += Number(swimItems[i].prescribed) || 0;
-            cSum += Number(swimItems[i].completed) || 0;
+            var pVal = Number(swimItems[i].prescribed) || 0;
+            var cVal = Number(swimItems[i].completed) || 0;
+            pSum += pVal;
+            cSum += cVal;
+            if (swimItems[i].pool === '50m') {
+              m50 += cVal;
+            } else {
+              m25 += cVal;
+            }
           }
           var pct = pSum > 0 ? Math.round((cSum / pSum) * 100) : 0;
           adhEl.textContent = pct + '%';
-          adhHint.textContent = cSum.toLocaleString() + 'm / ' + pSum.toLocaleString() + 'm (' + swimItems.length + ' log(s))';
+          adhHint.textContent =
+            cSum.toLocaleString() + 'm / ' + pSum.toLocaleString() + 'm · 25m: ' + m25.toLocaleString() + 'm | 50m: ' + m50.toLocaleString() + 'm';
         } else {
           adhEl.textContent = '--';
           adhHint.textContent = 'Prescribed vs. completed';
@@ -674,14 +716,17 @@
           swimList.innerHTML = '<p class="empty-state">No swim sessions logged yet.</p>';
         } else {
           swimItems.forEach(function (item) {
+            var poolCode = item.pool === '50m' ? '50m' : '25m';
             var card = document.createElement('article');
             card.className = 'session-item';
             var sPct = item.prescribed > 0 ? Math.round((item.completed / item.prescribed) * 100) : 0;
+            var laps = poolCode === '50m' ? Math.round(Number(item.completed) / 50) : Math.round(Number(item.completed) / 25);
             card.innerHTML =
               '<div>' +
                 '<div class="session-title-row">' +
                   '<span class="session-date"></span>' +
                   '<span class="session-era-tag"></span>' +
+                  '<span class="session-pool-tag"></span>' +
                   '<h4 class="session-focus"></h4>' +
                 '</div>' +
                 '<p class="session-metrics"></p>' +
@@ -689,9 +734,10 @@
               '</div>';
             card.querySelector('.session-date').textContent = item.date;
             card.querySelector('.session-era-tag').textContent = item.era;
+            card.querySelector('.session-pool-tag').textContent = formatPoolLabel(poolCode);
             card.querySelector('.session-focus').textContent = item.focus;
             card.querySelector('.session-metrics').textContent =
-              'Volume: ' + Number(item.completed).toLocaleString() + 'm / ' + Number(item.prescribed).toLocaleString() + 'm (' + sPct + '%) · Execution: ' + item.execution + '/10';
+              'Volume: ' + Number(item.completed).toLocaleString() + 'm / ' + Number(item.prescribed).toLocaleString() + 'm (' + sPct + '%, ~' + laps + ' lengths) · Execution: ' + item.execution + '/10';
             if (item.notes) card.querySelector('.session-notes').textContent = item.notes;
             var del = document.createElement('button');
             del.type = 'button';
@@ -861,6 +907,14 @@
         });
       }
 
+      var poolSelect = document.getElementById('swim-pool');
+      if (poolSelect) {
+        poolSelect.addEventListener('change', function () {
+          applyPoolStep(this.value);
+        });
+        applyPoolStep(poolSelect.value);
+      }
+
       var today = new Date().toISOString().slice(0, 10);
       ['swim-date', 'gym-date', 'meet-date'].forEach(function (id) {
         var input = document.getElementById(id);
@@ -870,6 +924,7 @@
       document.getElementById('swim-session-form').onsubmit = function (e) {
         e.preventDefault();
         var date = document.getElementById('swim-date').value;
+        var pool = document.getElementById('swim-pool').value;
         var focus = document.getElementById('swim-focus').value.trim();
         var prescribed = Number(document.getElementById('swim-prescribed').value);
         var completed = Number(document.getElementById('swim-completed').value);
@@ -878,13 +933,25 @@
         if (!date || !focus) return;
 
         var items = readItems('swim');
-        items.push({ id: Date.now(), date: date, era: getEra(date), focus: focus, prescribed: prescribed, completed: completed, execution: execution, notes: notes });
+        items.push({
+          id: Date.now(),
+          date: date,
+          era: getEra(date),
+          pool: pool,
+          focus: focus,
+          prescribed: prescribed,
+          completed: completed,
+          execution: execution,
+          notes: notes
+        });
         writeItems('swim', items);
 
         this.reset();
         document.getElementById('swim-date').value = today;
+        document.getElementById('swim-pool').value = pool;
+        applyPoolStep(pool);
         document.getElementById('swim-execution').value = '8';
-        document.getElementById('swim-form-status').textContent = 'Saved.';
+        document.getElementById('swim-form-status').textContent = 'Saved (' + formatPoolLabel(pool) + ').';
         renderAll();
       };
 
@@ -941,6 +1008,7 @@
 
         this.reset();
         document.getElementById('meet-date').value = today;
+        document.getElementById('meet-course').value = course;
         statusEl.textContent = 'Race saved.';
         renderAll();
       };
