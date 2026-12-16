@@ -3,27 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwimProgress — Phase 1 Foundation</title>
+  <title>SwimProgress — Swimming Performance &amp; Development</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <main class="foundation-container">
-    <header class="foundation-header">
-      <p class="badge">PHASE 1 • PROJECT FOUNDATION</p>
-      <h1>SwimProgress</h1>
-      <p class="subtitle">Personal Athlete Development and Performance Monitoring System</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">ATHLETE PERFORMANCE SYSTEM</p>
+        <h1>SwimProgress</h1>
+      </div>
+
+      <div class="era-indicator" aria-label="Coaching Era">
+        <span class="era-label">Coaching Era</span>
+        <strong id="current-era-badge" class="era-pill">Pre-2027 Era</strong>
+      </div>
     </header>
 
-    <section class="card" aria-label="Environment Check">
-      <h2>Foundation Status</h2>
-      <ul id="status-list" class="status-list">
-        <li>HTML &amp; CSS loaded</li>
-        <li id="js-status">Checking JavaScript module execution...</li>
-        <li id="idb-status">Checking IndexedDB availability...</li>
-      </ul>
-      <p class="meta">Default Coaching Era Transition Year: <strong id="transition-year">2027</strong></p>
-    </section>
-  </main>
+    <nav class="tab-nav" aria-label="Main Sections">
+      <button type="button" class="tab-btn is-active" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn" data-tab="swim">Swim Sessions</button>
+      <button type="button" class="tab-btn" data-tab="gym">Gym</button>
+      <button type="button" class="tab-btn" data-tab="meets">Meets &amp; PBs</button>
+    </nav>
+
+    <main class="workspace">
+      <section id="panel-overview" class="view-panel is-active" aria-labelledby="heading-overview">
+        <div class="panel-header">
+          <h2 id="heading-overview">Overview &amp; Improvement Check</h2>
+          <p class="panel-subtitle">Compare Pre-2027 vs. 2027+ coaching periods, consistency, and PB momentum.</p>
+        </div>
+
+        <div class="summary-grid">
+          <article class="stat-card">
+            <span class="stat-label">Latest PB Trend</span>
+            <strong class="stat-value">--</strong>
+            <span class="stat-hint">No meet times logged yet</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Swim Adherence</span>
+            <strong class="stat-value">--</strong>
+            <span class="stat-hint">Prescribed vs. completed</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Gym Consistency</span>
+            <strong class="stat-value">--</strong>
+            <span class="stat-hint">Dryland &amp; strength logs</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-swim" class="view-panel" aria-labelledby="heading-swim" hidden>
+        <div class="panel-header">
+          <h2 id="heading-swim">Swim Sessions</h2>
+          <p class="panel-subtitle">Log pool workouts, coach prescriptions, and how closely you executed them.</p>
+        </div>
+        <article class="placeholder-card">
+          <p>Swim session logger and execution tracker will go here in the next steps.</p>
+        </article>
+      </section>
+
+      <section id="panel-gym" class="view-panel" aria-labelledby="heading-gym" hidden>
+        <div class="panel-header">
+          <h2 id="heading-gym">Gym Sessions</h2>
+          <p class="panel-subtitle">Track strength, mobility, and dryland sessions supporting your pool work.</p>
+        </div>
+        <article class="placeholder-card">
+          <p>Gym session tracker will go here in the next steps.</p>
+        </article>
+      </section>
+
+      <section id="panel-meets" class="view-panel" aria-labelledby="heading-meets" hidden>
+        <div class="panel-header">
+          <h2 id="heading-meets">Meets &amp; Personal Bests</h2>
+          <p class="panel-subtitle">Record race times, spot personal bests or plateaus, and compare eras.</p>
+        </div>
+        <article class="placeholder-card">
+          <p>Meet results, PB tracking, and stagnation checks will go here in the next steps.</p>
+        </article>
+      </section>
+    </main>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>
