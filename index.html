@@ -1,272 +1,228 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwimProgress — Goal-Driven Workout Targets</title>
-  <link rel="stylesheet" href="css/styles.css" />
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">GOAL-ALIGNED TRAINING ENGINE</p>
-        <h1>SwimProgress</h1>
-      </div>
-      <div class="era-pill" id="era-badge">Pre-2027 Era</div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwimProgress</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>SwimProgress</h1>
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="swim">Swim</button>
+        <button type="button" class="tab-btn" data-tab="gym">Gym</button>
+        <button type="button" class="tab-btn" data-tab="meets">Meets</button>
+      </nav>
     </header>
 
-    <nav class="tab-nav" aria-label="Sections">
-      <button type="button" class="tab-btn is-active" data-tab="swim">Swim Sessions</button>
-      <button type="button" class="tab-btn" data-tab="gym">Gym Sessions</button>
-      <button type="button" class="tab-btn" data-tab="meets">Meets &amp; PBs</button>
-    </nav>
-
-    <main class="workspace">
-      <!-- SWIM -->
+    <main class="app-main">
       <section id="panel-swim" class="view-panel is-active">
-        <div class="panel-header">
-          <h2>Swim — Daily Workout &amp; Next-Session Targets</h2>
-          <p>Paste the whole workout, set your goal, and let the engine predict target times for your next similar session.</p>
-        </div>
+        <form id="swim-form" class="card">
+          <div class="card-top">
+            <h2>Log Swim Workout</h2>
+            <span id="swim-match-pill" class="pill">0 logged</span>
+          </div>
 
-        <form id="swim-form" class="card form-card" novalidate>
-          <div class="grid-3">
-            <label class="field">
-              <span>Date</span>
-              <input type="date" id="swim-date" required />
+          <div class="row-3">
+            <label>
+              Date
+              <input id="swim-date" type="date" required />
             </label>
-            <label class="field">
-              <span>Course</span>
+            <label>
+              Course
               <select id="swim-course">
-                <option value="25m" selected>Short Course (25m)</option>
-                <option value="50m">Long Course (50m)</option>
+                <option value="25m">25m (SC)</option>
+                <option value="50m">50m (LC)</option>
               </select>
             </label>
-            <label class="field">
-              <span>Session Goal</span>
-              <input type="text" id="swim-goal" placeholder="e.g. 1:58 in 200m freestyle or hold 1:12/100m" required />
-            </label>
-          </div>
-
-          <label class="field">
-            <span>Whole Workout (include times in parentheses like 1:14 or 31.5s if you have them)</span>
-            <textarea id="swim-workout" rows="5" placeholder="Example:
-WU: 400 mix
-Main: 4x100 FR @1:25 (1:15, 1:14, 1:13, 1:13)
-Pull: 6x50 paddles @0:50 (35.2, 34.8, 34.5)
-CD: 200 easy" required></textarea>
-          </label>
-
-          <div class="grid-2">
-            <label class="field">
-              <span>Goal Hit / Execution (1–10)</span>
-              <input type="number" id="swim-score" min="1" max="10" value="8" required />
-            </label>
-            <label class="field">
-              <span>Target Aggression</span>
+            <label>
+              Target Mode
               <select id="swim-aggression">
-                <option value="steady">Steady (match &amp; stabilize)</option>
-                <option value="push" selected>Push (-1.5% / faster)</option>
-                <option value="race">Race Build (-3% / aggressive)</option>
-                <option value="dive">Dive / Start (-4.5% / blocks pace)</option>
+                <option value="dive">Dive (build, -1% seg 1)</option>
+                <option value="push">Push (controlled / even)</option>
+                <option value="race">Race (aggressive build)</option>
               </select>
             </label>
           </div>
 
-          <div id="swim-warning" class="form-warning" role="alert" hidden></div>
-
-          <div class="actions">
-            <button type="submit" class="btn-primary">Save &amp; Analyze Swim</button>
-            <button type="button" id="swim-demo" class="btn-secondary">Fill Sample</button>
-          </div>
-        </form>
-
-        <section class="card target-card">
-          <div class="card-head">
-            <h3>Next-Session Target Predictor (Swim)</h3>
-            <span class="pill" id="swim-match-pill">Waiting for logs</span>
-          </div>
-          <p id="swim-target-summary" class="muted">Log a swim workout with times to generate set-level targets.</p>
-          <ul id="swim-target-list" class="target-list"></ul>
-        </section>
-
-        <section class="charts-grid">
-          <article class="card chart-card" data-chart="swim-line">
-            <div class="chart-head">
-              <div>
-                <h3>Distance &amp; Pace Line</h3>
-                <p class="chart-desc">Switch between distance segments in your latest swim or session averages across dates. Lower is faster.</p>
-              </div>
-              <button type="button" class="btn-zoom" data-zoom-chart="swim-line">Zoom</button>
-            </div>
-
-            <div class="lap-controls" data-lap-controls="swim-line">
-              <div class="lap-mode-row">
-                <select class="lap-source" aria-label="Swim line view">
-                  <option value="laps" selected>Latest Session — Every Segment</option>
-                  <option value="sessions">All Sessions — Avg Pace</option>
-                </select>
-                <button type="button" class="btn-mini" data-action="play">Play</button>
-                <button type="button" class="btn-mini" data-action="step">Step</button>
-                <button type="button" class="btn-mini" data-action="reset">All</button>
-              </div>
-              <div class="course-step-row">
-                <label class="mini-field">
-                  <span>Short Course (25m) split step (m)</span>
-                  <input type="number" id="step-25m" min="25" max="400" step="25" value="25" />
-                </label>
-                <label class="mini-field">
-                  <span>Long Course (50m) split step (m)</span>
-                  <input type="number" id="step-50m" min="50" max="400" step="50" value="50" />
-                </label>
-              </div>
-              <div class="lap-slider-row">
-                <input type="range" class="lap-slider" min="1" max="1" value="1" />
-                <span class="lap-readout">Segment 0 / 0</span>
-              </div>
-            </div>
-
-            <canvas id="swim-line-canvas" width="680" height="280"></canvas>
-          </article>
-        </section>
-
-        <section class="card">
-          <h3>Logged Swim Workouts</h3>
-          <div id="swim-logs" class="log-list"></div>
-        </section>
-      </section>
-
-      <!-- GYM -->
-      <section id="panel-gym" class="view-panel">
-        <div class="panel-header">
-          <h2>Gym — Daily Workout &amp; Next-Session Targets</h2>
-          <p>Log the whole dryland/strength session, set your goal, and predict target loads/reps for your next similar gym day.</p>
-        </div>
-
-        <form id="gym-form" class="card form-card" novalidate>
-          <div class="grid-2">
-            <label class="field">
-              <span>Date</span>
-              <input type="date" id="gym-date" required />
+          <div class="row-2">
+            <label>
+              Session Goal
+              <input id="swim-goal" type="text" placeholder="e.g. 1:58 in 200m freestyle" />
             </label>
-            <label class="field">
-              <span>Session Goal</span>
-              <input type="text" id="gym-goal" placeholder="e.g. Build pull strength + shoulder stability for sprint turns" required />
+            <label>
+              Execution Score (1-10)
+              <input id="swim-score" type="number" min="1" max="10" value="8" />
             </label>
           </div>
 
-          <label class="field">
-            <span>Whole Gym Workout (include weights/reps like 60kgx8 or 3x10)</span>
-            <textarea id="gym-workout" rows="5" placeholder="Example:
-Lat Pulldown: 4x8 @55kg
-Trap Bar Deadlift: 3x5 @100kg
-Face Pulls + Band External Rotation: 3x15
-Hollow Hold: 3x40s" required></textarea>
+          <label>
+            Whole Workout (include splits in parentheses)
+            <textarea
+              id="swim-workout"
+              rows="4"
+              placeholder="4x 50m free 200m race pace (30.2, 29.8, 29.4, 28.6)"
+            ></textarea>
           </label>
 
-          <div class="grid-2">
-            <label class="field">
-              <span>Goal Hit / Effort (1–10)</span>
-              <input type="number" id="gym-score" min="1" max="10" value="8" required />
-            </label>
-            <label class="field">
-              <span>Progression Mode</span>
-              <select id="gym-aggression">
-                <option value="steady">Maintain / Technical</option>
-                <option value="push" selected>Progressive (+3% load/volume)</option>
-                <option value="race">Peak Power (+6%)</option>
-              </select>
-            </label>
-          </div>
-
-          <div id="gym-warning" class="form-warning" role="alert" hidden></div>
+          <p id="swim-warning" class="warning" hidden></p>
 
           <div class="actions">
-            <button type="submit" class="btn-primary">Save &amp; Analyze Gym</button>
-            <button type="button" id="gym-demo" class="btn-secondary">Fill Sample</button>
+            <button type="submit" class="btn-primary">Save &amp; Analyze</button>
           </div>
+
+          <div class="target-banner">
+            <strong>Next Session Target:</strong>
+            <span id="swim-target-summary" class="muted">
+              Log a swim workout with times to see pacing targets.
+            </span>
+          </div>
+          <ul id="swim-target-list" class="target-list"></ul>
         </form>
 
-        <section class="card target-card">
-          <div class="card-head">
-            <h3>Next-Session Target Predictor (Gym)</h3>
-            <span class="pill" id="gym-match-pill">Waiting for logs</span>
+        <div class="card chart-card">
+          <div class="card-top">
+            <h3>Swim Progression</h3>
+            <button type="button" class="btn-mini" data-zoom-chart="swim-line">Expand</button>
           </div>
-          <p id="gym-target-summary" class="muted">Log a gym workout with loads/reps to generate targets.</p>
-          <ul id="gym-target-list" class="target-list"></ul>
-        </section>
+          <p class="chart-desc muted">
+            Click Analyze on any logged card to check its split curve, diff, and load that session's graph.
+          </p>
+          <div class="lap-controls" data-lap-controls="swim-line">
+            <select class="lap-source">
+              <option value="laps">Meters</option>
+              <option value="sessions">Sessions</option>
+            </select>
+            <button type="button" class="btn-mini" data-action="play">Play</button>
+            <button type="button" class="btn-mini" data-action="step">Step</button>
+            <button type="button" class="btn-mini" data-action="reset">Reset</button>
+            <input type="range" class="lap-slider" min="1" max="1" value="1" />
+            <span class="lap-readout">Meter 0 / 0</span>
+          </div>
+          <canvas id="swim-line-canvas" width="960" height="320"></canvas>
+        </div>
 
-        <section class="charts-grid">
-          <article class="card chart-card" data-chart="gym-line">
-            <div class="chart-head">
-              <div>
-                <h3>Set-by-Set Load Line</h3>
-                <p class="chart-desc">Step through every logged kg lift in your latest gym session or top load across dates.</p>
-              </div>
-              <button type="button" class="btn-zoom" data-zoom-chart="gym-line">Zoom</button>
-            </div>
-
-            <div class="lap-controls" data-lap-controls="gym-line">
-              <div class="lap-mode-row">
-                <select class="lap-source" aria-label="Gym line view">
-                  <option value="laps" selected>Latest Session — Every Set</option>
-                  <option value="sessions">All Sessions — Top Load</option>
-                </select>
-                <button type="button" class="btn-mini" data-action="play">Play</button>
-                <button type="button" class="btn-mini" data-action="step">Step</button>
-                <button type="button" class="btn-mini" data-action="reset">All</button>
-              </div>
-              <div class="lap-slider-row">
-                <input type="range" class="lap-slider" min="1" max="1" value="1" />
-                <span class="lap-readout">Set 0 / 0</span>
-              </div>
-            </div>
-
-            <canvas id="gym-line-canvas" width="680" height="280"></canvas>
-          </article>
-        </section>
-
-        <section class="card">
-          <h3>Logged Gym Workouts</h3>
-          <div id="gym-logs" class="log-list"></div>
-        </section>
+        <div class="card">
+          <h2>Logged Swim Workouts</h2>
+          <div id="swim-logs" class="logs-list"></div>
+        </div>
       </section>
 
-      <!-- MEETS -->
-      <section id="panel-meets" class="view-panel">
-        <div class="panel-header">
-          <h2>Meets &amp; PBs</h2>
-          <p>Keep your race log intact alongside your workout target engine.</p>
+      <section id="panel-gym" class="view-panel">
+        <form id="gym-form" class="card">
+          <div class="card-top">
+            <h2>Log Gym Workout</h2>
+            <span id="gym-match-pill" class="pill">0 logged</span>
+          </div>
+
+          <div class="row-3">
+            <label>
+              Date
+              <input id="gym-date" type="date" required />
+            </label>
+            <label>
+              Progression Mode
+              <select id="gym-aggression">
+                <option value="push">Push (+3%)</option>
+                <option value="race">Race (+6%)</option>
+                <option value="steady">Steady (0%)</option>
+              </select>
+            </label>
+            <label>
+              Effort Score (1-10)
+              <input id="gym-score" type="number" min="1" max="10" value="8" />
+            </label>
+          </div>
+
+          <label>
+            Session Goal
+            <input id="gym-goal" type="text" placeholder="e.g. Pull strength for turns" />
+          </label>
+
+          <label>
+            Whole Gym Workout
+            <textarea
+              id="gym-workout"
+              rows="4"
+              placeholder="Lat Pulldown: 4x8 @55kg"
+            ></textarea>
+          </label>
+
+          <p id="gym-warning" class="warning" hidden></p>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Save &amp; Analyze</button>
+          </div>
+
+          <div class="target-banner">
+            <strong>Next Session Target:</strong>
+            <span id="gym-target-summary" class="muted">
+              Log a gym workout with loads/reps to see next-session targets.
+            </span>
+          </div>
+          <ul id="gym-target-list" class="target-list"></ul>
+        </form>
+
+        <div class="card chart-card">
+          <div class="card-top">
+            <h3>Gym Progression</h3>
+            <button type="button" class="btn-mini" data-zoom-chart="gym-line">Expand</button>
+          </div>
+          <div class="lap-controls" data-lap-controls="gym-line">
+            <select class="lap-source">
+              <option value="laps">Sets</option>
+              <option value="sessions">Sessions</option>
+            </select>
+            <button type="button" class="btn-mini" data-action="play">Play</button>
+            <button type="button" class="btn-mini" data-action="step">Step</button>
+            <button type="button" class="btn-mini" data-action="reset">Reset</button>
+            <input type="range" class="lap-slider" min="1" max="1" value="1" />
+            <span class="lap-readout">Set 0 / 0</span>
+          </div>
+          <canvas id="gym-line-canvas" width="960" height="320"></canvas>
         </div>
-        <div id="meet-logs" class="card log-list"></div>
+
+        <div class="card">
+          <h2>Logged Gym Workouts</h2>
+          <div id="gym-logs" class="logs-list"></div>
+        </div>
+      </section>
+
+      <section id="panel-meets" class="view-panel">
+        <div class="card">
+          <h2>Meets</h2>
+          <div id="meet-logs" class="logs-list">
+            <p class="muted">No meets logged yet.</p>
+          </div>
+        </div>
       </section>
     </main>
-  </div>
 
-  <!-- Chart Zoom Modal -->
-  <div id="chart-modal" class="chart-modal" hidden aria-modal="true" role="dialog">
-    <div class="chart-modal-backdrop" data-close-modal></div>
-    <div class="chart-modal-box">
-      <div class="chart-modal-head">
-        <div>
-          <h3 id="chart-modal-title">Chart</h3>
-          <p id="chart-modal-desc" class="chart-desc"></p>
+    <div id="chart-modal" class="chart-modal" hidden>
+      <div class="chart-modal-backdrop" data-close-modal></div>
+      <div class="chart-modal-panel">
+        <div class="card-top">
+          <div>
+            <h3 id="chart-modal-title">Chart</h3>
+            <p id="chart-modal-desc" class="muted"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="modal-play" class="btn-mini">Play</button>
+            <button type="button" id="modal-step" class="btn-mini">Step</button>
+            <button type="button" id="modal-reset" class="btn-mini">Reset</button>
+            <button type="button" id="chart-zoom-toggle" class="btn-mini">2x Scale</button>
+            <button type="button" id="chart-modal-close" class="btn-mini">Close</button>
+          </div>
         </div>
-        <div class="chart-modal-actions">
-          <button type="button" id="modal-play" class="btn-secondary">Play</button>
-          <button type="button" id="modal-step" class="btn-secondary">Step</button>
-          <button type="button" id="modal-reset" class="btn-secondary">All</button>
-          <button type="button" id="chart-zoom-toggle" class="btn-secondary">2x Scale</button>
-          <button type="button" id="chart-modal-close" class="btn-primary">Close</button>
+        <div class="chart-modal-stage">
+          <canvas id="chart-modal-canvas" width="960" height="420"></canvas>
         </div>
-      </div>
-      <div class="chart-modal-stage">
-        <canvas id="chart-modal-canvas" width="1100" height="540"></canvas>
       </div>
     </div>
-  </div>
 
-  <script src="js/app.js"></script>
-</body>
+    <script src="js/db.js"></script>
+    <script src="js/targets.js"></script>
+    <script src="js/app.js"></script>
+  </body>
 </html>

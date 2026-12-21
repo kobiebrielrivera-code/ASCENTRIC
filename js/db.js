@@ -1,55 +1,50 @@
-const STORE_SWIM_SESSIONS = 'swimSessions';
-const STORE_MEETS = 'meets';
+(function (global) {
+  const KEYS = {
+    swim: 'swimprogress_swim_v1',
+    gym: 'swimprogress_gym_v1',
+    meets: 'swimprogress_meets_v1',
+  };
+  const MEM = { swim: [], gym: [], meets: [] };
 
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) {
-      reject(new Error('IndexedDB is not supported in this browser.'));
-      return;
+  function loadStore(keyName) {
+    try {
+      const raw = localStorage.getItem(KEYS[keyName]);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          MEM[keyName] = parsed;
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return MEM[keyName].slice();
+  }
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+  function saveStore(keyName, list) {
+    MEM[keyName] = list.slice();
+    try {
+      localStorage.setItem(KEYS[keyName], JSON.stringify(list));
+    } catch (_) {}
+  }
 
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
+  function addStore(keyName, record) {
+    const list = loadStore(keyName);
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    const item = Object.assign({}, record, { id });
+    list.push(item);
+    saveStore(keyName, list);
+    return id;
+  }
 
-      if (!db.objectStoreNames.contains(STORE_SWIM_SESSIONS)) {
-        const swimStore = db.createObjectStore(STORE_SWIM_SESSIONS, {
-          keyPath: 'id',
-          autoIncrement: true
-        });
+  function deleteStore(keyName, id) {
+    const list = loadStore(keyName).filter((x) => x.id !== id);
+    saveStore(keyName, list);
+  }
 
-          keyPath: 'id',
-    };
-    request.onerror = () => reject(request.error || new Error('Failed to open IndexedDB.'));
-
-export async function addSwimSession(session) {
-    const tx = db.transaction(STORE_SWIM_SESSIONS, 'readwrite');
-
-    request.onsuccess = () => resolve(request.result);
-
-export async function getAllSwimSessions() {
-    const tx = db.transaction(STORE_SWIM_SESSIONS, 'readonly');
-
-      const items = Array.isArray(request.result) ? request.result : [];
-}
-
-  const db = await openDatabase();
-
-    request.onerror = () => reject(request.error || new Error('Failed to delete swim session.'));
-export async function addMeetResult(meet) {
-    const store = tx.objectStore(STORE_MEETS);
-    const request = store.add(meet);
-  });
-export async function getAllMeetResults() {
-    const request = store.getAll();
-      const items = Array.isArray(request.result) ? request.result : [];
-    };
-    request.onerror = () => reject(request.error || new Error('Failed to load meet results.'));
-}
-
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => {
-    const store = tx.objectStore(STORE_MEETS);
-    const request = store.delete(id);
-    request.onsuccess = () => resolve();
-  });
+  global.SwimDB = {
+    loadStore,
+    saveStore,
+    addStore,
+    deleteStore,
+  };
+})(window);
