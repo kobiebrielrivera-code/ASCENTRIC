@@ -92,6 +92,51 @@ textarea { resize: vertical; }
 .target-banner { padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .target-list { margin: 0; padding-left: 18px; }
 
+.target-card--vertical {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.target-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: baseline;
+}
+
+.target-label {
+  font-weight: 600;
+}
+
+.target-splits-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.target-list--vertical {
+  margin: 0;
+  padding-left: 18px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.target-list--vertical ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .btn-primary { padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
 .btn-mini { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.85rem; }

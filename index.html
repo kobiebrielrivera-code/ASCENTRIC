@@ -72,13 +72,18 @@
             <button type="submit" class="btn-primary">Save &amp; Analyze</button>
           </div>
 
-          <div class="target-banner">
-            <strong>Next Session Target:</strong>
-            <span id="swim-target-summary" class="muted">
+          <div class="target-card target-card--vertical" aria-live="polite">
+          <div class="target-row">
+            <span class="target-label">Target time next session:</span>
+            <strong id="swim-target-summary" class="muted">
               Log a swim workout with times to see pacing targets.
-            </span>
+            </strong>
           </div>
-          <ul id="swim-target-list" class="target-list"></ul>
+          <div class="target-splits-block">
+            <span class="target-label">Splits:</span>
+            <ul id="swim-target-list" class="target-list target-list--vertical"></ul>
+          </div>
+        </div>
         </form>
 
         <div class="card chart-card">

@@ -50,6 +50,14 @@
     el.hidden = !msg;
   }
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function extractSwimDetails(text) {
     const lines = String(text || '').split(/\r?\n/);
     const allTimes = [];
@@ -234,9 +242,12 @@
     canvas._st = st;
   }
 
-  function attachHover(canvas, key) {
+  function attachHover(canvas, getKey) {
     if (!canvas) return;
     canvas.addEventListener('mousemove', (e) => {
+      const key = typeof getKey === 'function' ? getKey() : getKey;
+      const st = chartState[key];
+      if (!st) return;
       const pts = canvas._pts || [];
       if (!pts.length) return;
       const rect = canvas.getBoundingClientRect();
@@ -253,13 +264,16 @@
           bestIdx = i;
         }
       });
-      if (chartState[key].hoverIdx !== bestIdx) {
-        chartState[key].hoverIdx = bestIdx;
+      if (st.hoverIdx !== bestIdx) {
+        st.hoverIdx = bestIdx;
         drawChart(canvas, canvas._spec, canvas._st, bestIdx);
       }
     });
     canvas.addEventListener('mouseleave', () => {
-      chartState[key].hoverIdx = null;
+      const key = typeof getKey === 'function' ? getKey() : getKey;
+      const st = chartState[key];
+      if (!st) return;
+      st.hoverIdx = null;
       drawChart(canvas, canvas._spec, canvas._st, null);
     });
   }
@@ -325,6 +339,7 @@
     if (!state.swim.length) {
       pill.textContent = '0 logged';
       summary.textContent = 'Log a swim workout with times to see pacing targets.';
+      summary.classList.add('muted');
       listEl.innerHTML = '';
       container.innerHTML = '<p class="muted">No swim workouts logged yet.</p>';
       setChartSeries('swim-line', { laps: null, sessions: null }, resetStep);
@@ -334,13 +349,21 @@
     const chrono = state.swim.slice().sort((a, b) => sessionSortKey(a) - sessionSortKey(b));
     const latest = chrono[chrono.length - 1];
     const active = chrono.find((x) => x.id === state.selectedSwimId) || latest;
-    const analysis = computeSwimAnalysis(active);
+    const analysis = computeSwimAnalysis(active, state.swim, state.gym);
 
     pill.textContent = state.swim.length + ' logged';
     if (analysis) {
-      summary.textContent = formatExactSec(analysis.referenceTotal) + ' total (' + analysis.sourceLabel + ')';
-      listEl.innerHTML = '<li>' + analysis.summary + ' · ' + analysis.detail + '</li>';
+      summary.classList.remove('muted');
+      summary.textContent = analysis.targetRangeText + ' · ' + analysis.sourceLabel;
+      const splitRows = (analysis.targetSplits || [])
+        .map((s) => '<li>' + escapeHtml(s.label) + ': ' + escapeHtml(s.formatted) + '</li>')
+        .join('');
+      listEl.innerHTML =
+        '<li>Time: ' + escapeHtml(formatExactSec(analysis.actualTotal)) + '</li>' +
+        '<li>Best split: ' + escapeHtml(formatExactSec(analysis.best)) + '</li>' +
+        (splitRows ? '<li>Splits:<ul>' + splitRows + '</ul></li>' : '');
     } else {
+      summary.classList.add('muted');
       summary.textContent = 'Add parenthesized times like (30.2, 29.8, 29.4, 28.6) for targets.';
       listEl.innerHTML = '';
     }
@@ -374,26 +397,26 @@
     }, resetStep);
 
     container.innerHTML = chrono.slice().reverse().map((item) => {
-      const itemAnalysis = computeSwimAnalysis(item);
+      const itemAnalysis = computeSwimAnalysis(item, state.swim, state.gym);
       const expanded = state.expandedSwimId === item.id;
       const selected = item.id === active.id;
       return (
         '<article class="log-item ' + (selected ? 'is-selected' : '') + '">' +
           '<div class="log-top">' +
-            '<strong>' + item.date + ' · ' + item.course + ' · Score ' + item.score + '/10' + (selected ? ' · Viewing' : '') + '</strong>' +
+            '<strong>' + escapeHtml(item.date) + ' · ' + escapeHtml(item.course) + ' · Score ' + escapeHtml(item.score) + '/10' + (selected ? ' · Viewing' : '') + '</strong>' +
             '<div class="actions">' +
               '<button type="button" class="btn-mini ' + (expanded ? 'is-active' : '') + '" data-inspect-swim="' + item.id + '">' + (expanded ? 'Hide Analysis' : 'Analyze') + '</button>' +
               '<button type="button" class="btn-danger" data-delete-swim="' + item.id + '">Delete</button>' +
             '</div>' +
           '</div>' +
-          '<div class="muted">Goal: ' + (item.goal || '') + '</div>' +
-          '<pre class="log-workout">' + (item.workout || '') + '</pre>' +
+          '<div class="muted">Goal: ' + escapeHtml(item.goal || '') + '</div>' +
+          '<pre class="log-workout">' + escapeHtml(item.workout || '') + '</pre>' +
           (expanded
             ? '<div class="log-analysis">' +
                 (itemAnalysis
-                  ? '<strong>' + itemAnalysis.summary + '</strong>' +
-                    '<span class="formula-line">' + itemAnalysis.formulaText + '</span>' +
-                    '<span class="muted">' + itemAnalysis.detail + '</span>'
+                  ? '<strong>' + escapeHtml(itemAnalysis.summary) + '</strong>' +
+                    '<span class="formula-line">' + escapeHtml(itemAnalysis.formulaText) + '</span>' +
+                    '<span class="muted">' + escapeHtml(itemAnalysis.detail) + '</span>'
                   : '<span class="muted">No splits found.</span>') +
               '</div>'
             : '') +
@@ -487,19 +510,19 @@
       return (
         '<article class="log-item ' + (selected ? 'is-selected' : '') + '">' +
           '<div class="log-top">' +
-            '<strong>' + item.date + ' · Effort ' + item.score + '/10' + (selected ? ' · Viewing' : '') + '</strong>' +
+            '<strong>' + escapeHtml(item.date) + ' · Effort ' + escapeHtml(item.score) + '/10' + (selected ? ' · Viewing' : '') + '</strong>' +
             '<div class="actions">' +
               '<button type="button" class="btn-mini ' + (expanded ? 'is-active' : '') + '" data-inspect-gym="' + item.id + '">' + (expanded ? 'Hide Analysis' : 'Analyze') + '</button>' +
               '<button type="button" class="btn-danger" data-delete-gym="' + item.id + '">Delete</button>' +
             '</div>' +
           '</div>' +
-          '<div class="muted">Goal: ' + (item.goal || '') + '</div>' +
-          '<pre class="log-workout">' + (item.workout || '') + '</pre>' +
+          '<div class="muted">Goal: ' + escapeHtml(item.goal || '') + '</div>' +
+          '<pre class="log-workout">' + escapeHtml(item.workout || '') + '</pre>' +
           (expanded
             ? '<div class="log-analysis">' +
                 (top
                   ? '<strong>Top ' + top + 'kg → Next Target ' + (top * mMode.mult).toFixed(1) + 'kg</strong>' +
-                    '<span class="formula-line">Formula: ' + mMode.formula + '</span>'
+                    '<span class="formula-line">Formula: ' + escapeHtml(mMode.formula) + '</span>'
                   : '<span class="muted">No weights found.</span>') +
               '</div>'
             : '') +
@@ -666,7 +689,7 @@
 
   const modal = document.getElementById('chart-modal');
   const stage = modal.querySelector('.chart-modal-stage');
-  attachHover(document.getElementById('chart-modal-canvas'), 'swim-line');
+  attachHover(document.getElementById('chart-modal-canvas'), () => activeModalKey || 'swim-line');
   document.querySelectorAll('[data-zoom-chart]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeModalKey = btn.getAttribute('data-zoom-chart');
